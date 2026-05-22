@@ -1,0 +1,1224 @@
+<!DOCTYPE html>
+<html lang="ko">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0, maximum-scale=1.0, user-scalable=no">
+<title>아홉안녕</title>
+<link href="https://fonts.googleapis.com/css2?family=Noto+Sans+KR:wght@300;400;500;700&display=swap" rel="stylesheet">
+<style>
+* { margin:0; padding:0; box-sizing:border-box; -webkit-tap-highlight-color:transparent; }
+
+body {
+  font-family:'Noto Sans KR',sans-serif;
+  background:#dde1ea;
+  min-height:100vh;
+  display:flex;
+  justify-content:center;
+  align-items:flex-start;
+}
+
+#app {
+  width:100%;
+  max-width:430px;
+  min-height:100vh;
+  background:#f2f4f8;
+  position:relative;
+  overflow:hidden;
+}
+
+/* ── 상태바 ── */
+.statusbar {
+  height:44px;
+  display:flex;
+  align-items:center;
+  justify-content:space-between;
+  padding:0 20px;
+  background:#f2f4f8;
+}
+.statusbar .time { color:#1a1a2e; font-size:13px; font-weight:700; }
+
+/* ── 메인 헤더 ── */
+.main-header {
+  padding:4px 18px 14px;
+  display:flex;
+  align-items:baseline;
+  gap:5px;
+}
+.main-header .logo    { font-size:24px; font-weight:700; color:#1a1a2e; letter-spacing:-0.5px; }
+.main-header .logo-num{ font-size:24px; font-weight:700; color:#5b4fe8; }
+.main-header .sub     { font-size:12px; color:#9096a8; margin-left:auto; }
+
+/* ── 그리드 ── */
+.grid {
+  display:grid;
+  grid-template-columns:repeat(3,1fr);
+  gap:10px;
+  padding:0 14px 24px;
+}
+
+/* ── 카드 ── */
+.card {
+  border-radius:20px;
+  background:#fff;
+  border:1.5px solid #e4e7ef;
+  padding:13px 11px 10px;
+  display:flex;
+  flex-direction:column;
+  gap:5px;
+  cursor:pointer;
+  position:relative;
+  overflow:hidden;
+  min-height:112px;
+  transition:transform 0.12s, box-shadow 0.12s;
+  user-select:none;
+  box-shadow:0 2px 8px rgba(0,0,0,0.06);
+}
+.card:active { transform:scale(0.93); box-shadow:none; }
+
+.card-accent {
+  position:absolute;
+  top:0; left:0; right:0;
+  height:4px;
+  border-radius:20px 20px 0 0;
+}
+
+.card-top {
+  display:flex;
+  align-items:center;
+  justify-content:space-between;
+  margin-top:3px;
+}
+
+.dot { width:8px; height:8px; border-radius:50%; flex-shrink:0; }
+.ann-badge { font-size:9px; color:#d97706; line-height:1; font-weight:600; }
+.card-name { font-size:15px; font-weight:700; color:#1a1a2e; letter-spacing:-0.3px; margin-top:3px; }
+.card-last { font-size:10px; color:#9096a8; margin-top:auto; padding-bottom:2px; }
+
+/* soon — 기념일 임박 (워닝과 별개, 테두리만) */
+.card.soon { border-color:#fde68a; }
+.card.soon .ann-badge { color:#d97706; }
+
+/* 7일 — 노랑 배경 */
+.card.warn7 {
+  background:#facc15;
+  border-color:#eab308;
+  box-shadow:0 4px 14px rgba(234,179,8,0.35);
+}
+.card.warn7 .card-name { color:#713f12; }
+.card.warn7 .card-last { font-size:11px; font-weight:700; color:#713f12; opacity:0.85; }
+.card.warn7 .call-btn  { background:rgba(113,63,18,0.15); border-color:rgba(113,63,18,0.4); color:#713f12; }
+
+/* 10일 — 주황 배경 */
+.card.warn10 {
+  background:#f97316;
+  border-color:#ea6c00;
+  box-shadow:0 4px 16px rgba(249,115,22,0.45);
+}
+.card.warn10 .card-name { color:#fff; }
+.card.warn10 .card-last { font-size:12px; font-weight:700; color:#fff; opacity:0.9; }
+.card.warn10 .call-btn  { background:rgba(255,255,255,0.2); border-color:rgba(255,255,255,0.5); color:#fff; }
+
+/* 14일 이상 — 빨강 배경, 펄스 애니메이션 */
+@keyframes pulse-red {
+  0%,100% { box-shadow:0 4px 16px rgba(220,38,38,0.5); }
+  50%      { box-shadow:0 4px 24px rgba(220,38,38,0.85); }
+}
+.card.warn14 {
+  background:#dc2626;
+  border-color:#b91c1c;
+  animation:pulse-red 1.8s ease-in-out infinite;
+}
+.card.warn14 .card-name { color:#fff; font-size:16px; }
+.card.warn14 .card-last { font-size:13px; font-weight:800; color:#fff; letter-spacing:-0.2px; }
+.card.warn14 .call-btn  { background:rgba(255,255,255,0.25); border-color:rgba(255,255,255,0.6); color:#fff; font-size:15px; }
+
+.call-btn {
+  position:absolute;
+  bottom:9px; right:9px;
+  width:28px; height:28px;
+  border-radius:50%;
+  background:rgba(91,79,232,0.1);
+  border:1.5px solid rgba(91,79,232,0.25);
+  color:#5b4fe8;
+  font-size:13px;
+  cursor:pointer;
+  display:flex;
+  align-items:center;
+  justify-content:center;
+}
+
+/* ── 상세 화면 ── */
+#detail-view {
+  display:none;
+  flex-direction:column;
+  height:100vh;
+  overflow:hidden;
+  background:#f2f4f8;
+}
+#detail-view.active { display:flex; }
+
+.detail-header {
+  padding:8px 18px 0;
+  background:#f2f4f8;
+  flex-shrink:0;
+}
+
+.back-btn {
+  background:none;
+  border:none;
+  color:#5b4fe8;
+  font-size:14px;
+  cursor:pointer;
+  padding:4px 0;
+  margin-bottom:10px;
+  font-family:inherit;
+  font-weight:600;
+}
+
+.person-row {
+  display:flex;
+  align-items:center;
+  gap:13px;
+  margin-bottom:14px;
+}
+
+.avatar {
+  width:52px; height:52px;
+  border-radius:50%;
+  display:flex;
+  align-items:center;
+  justify-content:center;
+  font-size:20px;
+  font-weight:700;
+  flex-shrink:0;
+}
+
+.person-info { flex:1; min-width:0; }
+.person-name { font-size:19px; font-weight:700; color:#1a1a2e; }
+.person-sub  { font-size:11px; color:#9096a8; margin-top:2px; }
+
+.call-big-btn {
+  padding:10px 14px;
+  border-radius:14px;
+  border:none;
+  background:#5b4fe8;
+  color:#fff;
+  font-size:14px;
+  font-weight:600;
+  cursor:pointer;
+  font-family:inherit;
+  white-space:nowrap;
+  box-shadow:0 4px 12px rgba(91,79,232,0.35);
+}
+
+.detail-body {
+  flex:1;
+  overflow-y:auto;
+  padding:0 18px 40px;
+  -webkit-overflow-scrolling:touch;
+}
+
+.section { margin-top:18px; }
+.section-title {
+  font-size:11px;
+  font-weight:700;
+  color:#9096a8;
+  letter-spacing:0.7px;
+  text-transform:uppercase;
+  margin-bottom:9px;
+}
+
+.topic-card {
+  padding:12px 14px;
+  background:#ede9ff;
+  border:1px solid #c4baf8;
+  border-radius:12px;
+  font-size:13px;
+  color:#3d3485;
+  line-height:1.65;
+  margin-bottom:8px;
+}
+
+.memo-input-row { display:flex; gap:8px; margin-bottom:8px; }
+
+.memo-input {
+  flex:1;
+  background:#fff;
+  border:1.5px solid #e4e7ef;
+  border-radius:12px;
+  padding:10px 14px;
+  color:#1a1a2e;
+  font-size:13px;
+  outline:none;
+  font-family:inherit;
+}
+.memo-input:focus { border-color:#5b4fe8; }
+.memo-input::placeholder { color:#b8bfcc; }
+
+.memo-save-btn {
+  padding:10px 14px;
+  border-radius:12px;
+  border:none;
+  background:#5b4fe8;
+  color:#fff;
+  font-size:13px;
+  font-weight:600;
+  cursor:pointer;
+  flex-shrink:0;
+  font-family:inherit;
+}
+
+.memo-item {
+  padding:10px 14px;
+  background:#fff;
+  border:1px solid #e4e7ef;
+  border-radius:10px;
+  font-size:13px;
+  color:#4a5068;
+  margin-bottom:6px;
+  line-height:1.5;
+}
+.memo-item-top {
+  display:flex;
+  align-items:center;
+  justify-content:space-between;
+  margin-bottom:4px;
+}
+.memo-ts {
+  font-size:10px;
+  color:#b8bfcc;
+  font-weight:500;
+}
+.memo-item-actions { display:flex; gap:10px; align-items:center; }
+.memo-edit-btn {
+  font-size:11px;
+  color:#5b4fe8;
+  background:none;
+  border:none;
+  cursor:pointer;
+  font-family:inherit;
+  font-weight:600;
+  padding:0;
+}
+.memo-del-btn {
+  font-size:15px;
+  color:#c4c9d6;
+  background:none;
+  border:none;
+  cursor:pointer;
+  line-height:1;
+  padding:0;
+}
+.memo-text { color:#4a5068; word-break:break-all; }
+
+/* ── 기념일 카드 ── */
+.ann-card {
+  background:#fff;
+  border:1.5px solid #e4e7ef;
+  border-radius:14px;
+  overflow:hidden;
+}
+.ann-card-row {
+  padding:13px 14px;
+  display:flex;
+  align-items:center;
+  justify-content:space-between;
+  border-bottom:1px solid #f0f2f7;
+}
+.ann-card-row:last-child { border-bottom:none; }
+.ann-label-text { font-size:14px; font-weight:600; color:#1a1a2e; }
+.ann-meta { font-size:11px; color:#9096a8; margin-top:3px; }
+.ann-dday-badge {
+  font-size:14px;
+  font-weight:700;
+  padding:4px 10px;
+  border-radius:20px;
+}
+.ann-dday-badge.near { background:#fef3c7; color:#d97706; }
+.ann-dday-badge.far  { background:#ede9ff; color:#5b4fe8; }
+
+.ann-add-btn {
+  width:100%;
+  margin-top:8px;
+  padding:11px;
+  border-radius:12px;
+  border:1.5px dashed #c4c9d6;
+  background:transparent;
+  color:#9096a8;
+  font-size:13px;
+  cursor:pointer;
+  font-family:inherit;
+}
+
+/* ── 전화번호 카드 ── */
+.phone-card {
+  background:#fff;
+  border:1.5px solid #e4e7ef;
+  border-radius:14px;
+  padding:13px 14px;
+  display:flex;
+  align-items:center;
+  justify-content:space-between;
+}
+.phone-display { font-size:15px; font-weight:600; color:#1a1a2e; }
+.phone-edit-btn {
+  padding:6px 12px;
+  border-radius:10px;
+  border:1.5px solid #e4e7ef;
+  background:#f8f9fc;
+  color:#5b4fe8;
+  font-size:12px;
+  font-weight:600;
+  cursor:pointer;
+  font-family:inherit;
+}
+
+/* ── 모달 공통 ── */
+.modal-overlay {
+  display:none;
+  position:fixed;
+  inset:0;
+  background:rgba(0,0,0,0.4);
+  z-index:50;
+  align-items:flex-end;
+  justify-content:center;
+}
+.modal-overlay.active { display:flex; }
+
+.modal-box {
+  width:100%;
+  max-width:430px;
+  background:#fff;
+  border-radius:24px 24px 0 0;
+  padding:28px 22px 44px;
+}
+.modal-title { font-size:17px; font-weight:700; color:#1a1a2e; margin-bottom:6px; }
+.modal-sub   { font-size:13px; color:#9096a8; margin-bottom:22px; }
+
+.modal-primary-btn {
+  width:100%;
+  padding:15px;
+  border-radius:14px;
+  border:none;
+  background:#5b4fe8;
+  color:#fff;
+  font-size:15px;
+  font-weight:700;
+  cursor:pointer;
+  margin-bottom:10px;
+  font-family:inherit;
+  box-shadow:0 4px 14px rgba(91,79,232,0.3);
+}
+.modal-cancel-btn {
+  width:100%;
+  padding:13px;
+  border-radius:14px;
+  border:1.5px solid #e4e7ef;
+  background:transparent;
+  color:#9096a8;
+  font-size:14px;
+  cursor:pointer;
+  font-family:inherit;
+}
+
+.modal-input {
+  width:100%;
+  background:#f2f4f8;
+  border:1.5px solid #e4e7ef;
+  border-radius:12px;
+  padding:12px 14px;
+  color:#1a1a2e;
+  font-size:15px;
+  outline:none;
+  font-family:inherit;
+  margin-bottom:14px;
+}
+.modal-input:focus { border-color:#5b4fe8; background:#fff; }
+
+/* ── 음력/양력 토글 ── */
+.cal-toggle {
+  display:flex;
+  background:#f2f4f8;
+  border-radius:12px;
+  padding:3px;
+  margin-bottom:14px;
+  gap:3px;
+}
+.cal-toggle-btn {
+  flex:1;
+  padding:9px;
+  border-radius:10px;
+  border:none;
+  background:transparent;
+  font-size:13px;
+  font-weight:600;
+  color:#9096a8;
+  cursor:pointer;
+  font-family:inherit;
+  transition:background 0.15s, color 0.15s;
+}
+.cal-toggle-btn.active { background:#fff; color:#5b4fe8; box-shadow:0 1px 4px rgba(0,0,0,0.1); }
+
+/* ── 토스트 ── */
+.toast {
+  position:fixed;
+  bottom:72px;
+  left:50%;
+  transform:translateX(-50%) translateY(20px);
+  background:#1a1a2e;
+  color:#fff;
+  padding:10px 20px;
+  border-radius:20px;
+  font-size:13px;
+  font-weight:500;
+  white-space:nowrap;
+  z-index:200;
+  opacity:0;
+  transition:opacity 0.22s, transform 0.22s;
+  pointer-events:none;
+}
+.toast.show { opacity:1; transform:translateX(-50%) translateY(0); }
+</style>
+</head>
+<body>
+<div id="app">
+  <div class="statusbar">
+    <span class="time" id="clock">9:41</span>
+    <span style="color:#1a1a2e;font-size:13px;font-weight:700;">●●●</span>
+  </div>
+
+  <!-- 메인 화면 -->
+  <div id="main-view">
+    <div class="main-header">
+      <span class="logo">아홉</span>
+      <span class="logo-num">안녕</span>
+      <span class="sub">소중한 9명과의 연결</span>
+    </div>
+    <div class="grid" id="grid"></div>
+  </div>
+
+  <!-- 상세 화면 -->
+  <div id="detail-view">
+    <div class="detail-header">
+      <button class="back-btn" onclick="goBack()">← 뒤로</button>
+      <div class="person-row">
+        <div class="avatar" id="d-avatar"></div>
+        <div class="person-info">
+          <div style="display:flex;align-items:center;gap:8px;">
+            <div class="person-name" id="d-name"></div>
+            <button onclick="openNameModal()"
+              style="border:none;background:none;color:#9096a8;font-size:14px;cursor:pointer;padding:2px;line-height:1;">✏️</button>
+          </div>
+          <div class="person-sub" id="d-sub"></div>
+        </div>
+        <button class="call-big-btn" id="d-call-btn">📞 전화</button>
+      </div>
+    </div>
+    <div class="detail-body">
+      <div class="section">
+        <div class="section-title">💡 오늘의 대화 주제</div>
+        <div id="d-topics"></div>
+      </div>
+      <div class="section">
+        <div class="section-title">📞 전화번호</div>
+        <div class="phone-card">
+          <div class="phone-display" id="d-phone"></div>
+          <button class="phone-edit-btn" onclick="openPhoneModal()">수정</button>
+        </div>
+      </div>
+      <div class="section">
+        <div class="section-title">📝 한 줄 메모</div>
+        <div class="memo-input-row">
+          <input class="memo-input" id="memo-input" placeholder="오늘 나눈 이야기 한 줄로…" maxlength="60">
+          <button class="memo-save-btn" onclick="saveMemo()">저장</button>
+        </div>
+        <div id="d-memos"></div>
+      </div>
+      <div class="section">
+        <div class="section-title">🎂 기념일</div>
+        <div class="ann-card" id="d-ann-list"></div>
+        <button class="ann-add-btn" onclick="openAnnModal()">+ 기념일 추가</button>
+      </div>
+    </div>
+  </div>
+
+  <!-- 통화 확인 모달 -->
+  <div class="modal-overlay" id="call-modal">
+    <div class="modal-box">
+      <div class="modal-title" id="modal-call-name"></div>
+      <div class="modal-sub"   id="modal-call-phone"></div>
+      <button class="modal-primary-btn" onclick="confirmCall()">📞 전화 걸기</button>
+      <button class="modal-cancel-btn"  onclick="closeAllModals()">취소</button>
+    </div>
+  </div>
+
+  <!-- 전화번호 수정 모달 -->
+  <div class="modal-overlay" id="phone-modal">
+    <div class="modal-box">
+      <div class="modal-title">전화번호 수정</div>
+      <div class="modal-sub">새 번호를 입력하세요.</div>
+      <input class="modal-input" id="phone-input" type="tel" placeholder="010-0000-0000">
+      <button class="modal-primary-btn" onclick="savePhone()">💾 저장</button>
+      <button class="modal-cancel-btn"  onclick="closeAllModals()">취소</button>
+    </div>
+  </div>
+
+  <!-- 기념일 추가 모달 -->
+  <div class="modal-overlay" id="ann-modal">
+    <div class="modal-box">
+      <div class="modal-title">기념일 추가</div>
+      <div class="modal-sub">종류와 날짜를 선택하세요.</div>
+      <div class="cal-toggle" style="margin-bottom:14px;">
+        <button class="cal-toggle-btn active" id="btn-label-birth" onclick="setLabelType('생일')">🎂 생일</button>
+        <button class="cal-toggle-btn"        id="btn-label-etc"   onclick="setLabelType('기타')">✏️ 기타</button>
+      </div>
+      <input class="modal-input" id="ann-label-custom" placeholder="예: 결혼기념일, 제삿날…"
+             style="display:none;" maxlength="20">
+      <div class="cal-toggle">
+        <button class="cal-toggle-btn active" id="btn-solar" onclick="setCalType('양력')">☀️ 양력</button>
+        <button class="cal-toggle-btn"        id="btn-lunar" onclick="setCalType('음력')">🌙 음력</button>
+      </div>
+      <input class="modal-input" id="ann-date-input" type="date">
+      <button class="modal-primary-btn" onclick="saveAnn()">추가</button>
+      <button class="modal-cancel-btn"  onclick="closeAllModals()">취소</button>
+    </div>
+  </div>
+
+  <!-- 이름 수정 모달 -->
+  <div class="modal-overlay" id="name-modal">
+    <div class="modal-box">
+      <div class="modal-title">이름 수정</div>
+      <div class="modal-sub">새 이름을 입력하세요.</div>
+      <input class="modal-input" id="name-input" maxlength="10" placeholder="이름">
+      <button class="modal-primary-btn" onclick="saveName()">💾 저장</button>
+      <button class="modal-cancel-btn"  onclick="closeAllModals()">취소</button>
+    </div>
+  </div>
+
+  <!-- 메모 수정 모달 -->
+  <div class="modal-overlay" id="memo-edit-modal">
+    <div class="modal-box">
+      <div class="modal-title">메모 수정</div>
+      <div class="modal-sub">내용과 통화 날짜를 수정하세요.</div>
+      <input class="modal-input" id="memo-edit-input" maxlength="60" placeholder="메모 내용">
+      <input class="modal-input" id="memo-edit-date" type="datetime-local" style="margin-bottom:16px;">
+      <button class="modal-primary-btn" onclick="saveMemoEdit()">저장</button>
+      <button class="modal-cancel-btn"  onclick="closeAllModals()">취소</button>
+    </div>
+  </div>
+
+  <div class="toast" id="toast"></div>
+</div>
+
+<script>
+// ── 기본 데이터 ──
+const DEFAULT_CONTACTS = [
+  { id:1, name:"어머니",   phone:"010-1234-5678", lastCall:3,
+    memo:[
+      {text:"보일러 고치셨다고 하심",        createdAt:"2025-05-13 14:22"},
+      {text:"무릎이 요즘 좀 아프시다고",      createdAt:"2025-04-28 20:05"}
+    ],
+    anniversaries:[{label:"생신", date:"1955-09-12", calType:"음력"}], color:"#f4a7b9" },
+  { id:2, name:"아버지",   phone:"010-2345-6789", lastCall:7,
+    memo:[
+      {text:"텃밭에 고추 심으셨다고",         createdAt:"2025-05-09 11:40"},
+      {text:"친구분이랑 낚시 다녀오셨다고",   createdAt:"2025-04-20 18:30"}
+    ],
+    anniversaries:[{label:"생신", date:"1953-06-01", calType:"음력"}],  color:"#90b8f8" },
+  { id:3, name:"연이",     phone:"010-3456-7890", lastCall:0,
+    memo:[
+      {text:"다음 주 제주도 어머니 방문 예정", createdAt:"2025-05-16 09:10"},
+      {text:"요즘 드라마 빠져있음",            createdAt:"2025-05-10 22:44"}
+    ],
+    anniversaries:[{label:"결혼기념일", date:"2010-05-20", calType:"양력"}], color:"#86e0b4" },
+  { id:4, name:"도은",     phone:"010-4567-8901", lastCall:1,
+    memo:[
+      {text:"수학 시험 잘 봤다고",            createdAt:"2025-05-15 17:30"},
+      {text:"축구부 연습 힘들다고",           createdAt:"2025-05-01 20:00"}
+    ],
+    anniversaries:[{label:"생일", date:"2012-03-15", calType:"양력"}], color:"#f4c97a" },
+  { id:5, name:"시아",     phone:"010-5678-9012", lastCall:2,
+    memo:[
+      {text:"그림 그리기에 푹 빠져있음",      createdAt:"2025-05-14 16:00"},
+      {text:"학교 친구랑 살짝 다퉜다고",     createdAt:"2025-05-08 19:50"}
+    ],
+    anniversaries:[{label:"생일", date:"2015-11-08", calType:"양력"}], color:"#c4a7f4" },
+  { id:6, name:"장인어른", phone:"010-6789-0123", lastCall:14,
+    memo:[
+      {text:"제주도 귤 농사 잘 된다고",       createdAt:"2025-05-02 10:15"},
+      {text:"허리 치료 받고 계심",            createdAt:"2025-04-15 14:00"}
+    ],
+    anniversaries:[{label:"생신", date:"1958-04-22", calType:"음력"}], color:"#f4e47a" },
+  { id:7, name:"장모님",   phone:"010-7890-1234", lastCall:12,
+    memo:[
+      {text:"손주들 보고 싶다고 하심",        createdAt:"2025-05-04 21:00"},
+      {text:"동네 경로당 다니신다고",         createdAt:"2025-04-22 13:30"}
+    ],
+    anniversaries:[{label:"생신", date:"1960-08-30", calType:"음력"}], color:"#7ae8e0" },
+  { id:8, name:"김과장",   phone:"010-8901-2345", lastCall:5,
+    memo:[
+      {text:"다음달 부서 회식 예정",          createdAt:"2025-05-11 12:00"},
+      {text:"자격증 시험 준비 중",            createdAt:"2025-04-30 09:20"}
+    ],
+    anniversaries:[{label:"생일", date:"1982-12-03", calType:"양력"}], color:"#f4b07a" },
+  { id:9, name:"박대리",   phone:"010-9012-3456", lastCall:9,
+    memo:[
+      {text:"이직 고민 중이라고",             createdAt:"2025-05-07 15:45"},
+      {text:"신혼집 구하는 중",               createdAt:"2025-04-18 11:10"}
+    ],
+    anniversaries:[{label:"생일", date:"1990-07-19", calType:"양력"}],  color:"#a0e87a" },
+];
+
+// ── localStorage 저장/불러오기 ──
+const STORAGE_KEY = 'linking9_v2';
+
+const contacts = JSON.parse(JSON.stringify(DEFAULT_CONTACTS)); // 기본 데이터 깊은 복사
+
+// 앱 시작 시 저장된 데이터 불러오기
+(function loadContacts() {
+  try {
+    const saved = localStorage.getItem(STORAGE_KEY);
+    if (saved) {
+      const parsed = JSON.parse(saved);
+      contacts.splice(0, contacts.length, ...parsed);
+    }
+  } catch(e) {
+    console.warn('localStorage 로드 실패:', e);
+  }
+})();
+
+function persist() {
+  try {
+    localStorage.setItem(STORAGE_KEY, JSON.stringify(contacts));
+    return true;
+  } catch(e) {
+    console.warn('localStorage 저장 실패:', e);
+    return false;
+  }
+}
+
+let currentId    = null;
+let callTargetId = null;
+let newCalType   = '양력';
+let memoEditIdx  = null;
+
+// ── 음력 → 양력 변환 (근사 테이블 방식) ──
+// 1900~2050 범위의 음력 월별 데이터. 각 연도의 음력 1월 1일에 해당하는 양력 날짜와
+// 각 달의 일수(29 or 30), 윤달 위치를 담은 경량 테이블.
+// 실용 범위(1940~2040)만 포함하는 간이 구현.
+const LUNAR_TABLE = {
+  // [양력 1월1일 기준 음력1월1일의 offset(일), 각 달 크기 배열(12or13개), 윤달 번호(0=없음)]
+  // 형식: [춘절 양력날짜 MMDD, 달크기12개 문자열, 윤달]
+  1940:[131,"303029302930293029302930",0],1941:[127,"293029292930293029302930",8],
+  1942:[215,"302930293029302930293030",0],1943:[205,"292930293029292930293029",0],
+  1944:[125,"302930302930293029302930",4],1945:[213,"293029292930293029292930",0],
+  1946:[202,"302930293029302930293029",0],1947:[122,"293030302930293029302930",6],
+  1948:[210,"292930293029302930293029",0],1949:[129,"302930302930293029292930",0],
+  1950:[117,"293029302930302930293029",5],1951:[206,"302929302930302930293029",0],
+  1952:[127,"302930293029302930302930",0],1953:[214,"292930293029292930302930",3],
+  1954:[203,"302930293029302930292930",0],1955:[124,"292930302930293029302930",0],
+  1956:[212,"292930293030293029302930",8],1957:[131,"292930293029302930293029",0],
+  1958:[118,"302930302930293029302930",0],1959:[208,"293029302930293029302930",6],
+  1960:[128,"302929302930293029302930",0],1961:[215,"302930293029302930293029",0],
+  1962:[205,"292930293029302930302930",4],1963:[125,"293029302930293029302930",0],
+  1964:[213,"293029293029302930302930",0],1965:[202,"302930293029293030302930",2],
+  1966:[121,"302930293029302930293029",0],1967:[209,"302930302930293029302930",0],
+  1968:[130,"293029302930293029302930",7],1969:[217,"302929302930302930293029",0],
+  1970:[206,"302930293029302930293029",0],1971:[127,"293029302930293029302930",5],
+  1972:[215,"293029293029302930302930",0],1973:[203,"302930293029293030302929",0],
+  1974:[123,"302930293029302930293029",4],1975:[211,"302930302930293029302930",0],
+  1976:[131,"292930302930293029302930",0],1977:[118,"302930293030293029302929",8],
+  1978:[207,"302930293029302930293029",0],1979:[128,"302929302930302930293029",0],
+  1980:[116,"302930293029302930302930",5],1981:[205,"293029302930293029302930",0],
+  1982:[125,"293029293030293029302930",0],1983:[213,"302929293029302930302930",9],
+  1984:[202,"302930293029293029302930",0],1985:[120,"302930302930293029293029",0],
+  1986:[209,"302930302930302930293029",6],1987:[129,"293029302930302930293029",0],
+  1988:[217,"302930293029302930302930",0],1989:[206,"293029302930293029302930",5],
+  1990:[127,"302929302930302930293029",0],1991:[215,"302930293029302930293029",0],
+  1992:[204,"293029302930293029302930",3],1993:[123,"293029293029302930302930",0],
+  1994:[210,"302930293029293029302930",8],1995:[131,"302930293029302929302930",0],
+  1996:[119,"302930302930293029293029",0],1997:[207,"302930302930302930293029",7],
+  1998:[128,"293030302930302930293029",0],1999:[216,"293029302930302930302930",0],
+  2000:[205,"292930293029302930302930",4],2001:[124,"302929302930293029302930",0],
+  2002:[212,"302930293029302930293029",0],2003:[201,"293030293029302930293029",2],
+  2004:[122,"302930302930293029302930",0],2005:[209,"292930302930293029302930",0],
+  2006:[129,"302930293030293029302930",7],2007:[118,"302930293029302930293029",0],
+  2008:[207,"292930293029302930302930",0],2009:[126,"302929302930293029302930",5],
+  2010:[214,"302930293029302930293029",0],2011:[203,"293029302930293029302930",0],
+  2012:[123,"293029293029302930302930",4],2013:[210,"302930293029293030302929",0],
+  2014:[131,"302930293029302930293029",9],2015:[119,"302930302930293029302930",0],
+  2016:[208,"293029302930293029302930",6],2017:[128,"302929302930302930293029",0],
+  2018:[216,"302930293029302930302930",0],2019:[205,"293029302930293029302930",5],
+  2020:[125,"293029293030293029302930",0],2021:[212,"302929293029302930302930",0],
+  2022:[201,"302930293029293029302930",3],2023:[122,"302930293029302929302930",0],
+  2024:[210,"302930302930293029293029",0],2025:[129,"302930302930302929293030",6],
+  2026:[117,"302930302930302930293029",0],2027:[206,"293029302930302930302930",0],
+  2028:[126,"293029293029302930302930",5],2029:[213,"302930293029293029302930",0],
+  2030:[203,"302930302929302930293029",0],
+};
+
+function lunarToSolar(lunarYear, lunarMonth, lunarDay) {
+  const row = LUNAR_TABLE[lunarYear];
+  if (!row) return null;
+  const [춘절MMDD, 달크기str, 윤달] = row;
+  const 춘절M = Math.floor(춘절MMDD / 100);
+  const 춘절D = 춘절MMDD % 100;
+  // 춘절 = 음력 1월 1일의 양력 날짜
+  let base = new Date(lunarYear, 춘절M - 1, 춘절D);
+  // 각 달 크기 파싱 (2자리씩)
+  const sizes = [];
+  for (let i = 0; i < 달크기str.length; i += 2) sizes.push(parseInt(달크기str.slice(i, i+2)));
+  // 달 수 결정 (윤달이 있으면 13달)
+  const totalMonths = sizes.length; // 12 or 13
+  // 목표 달까지 offset 합산
+  let offset = 0;
+  let curMonth = 1;
+  let mi = 0;
+  while (curMonth < lunarMonth && mi < totalMonths) {
+    // 윤달이 curMonth 뒤에 있으면 건너뜀
+    offset += sizes[mi];
+    mi++;
+    // 윤달 처리: 윤달번호가 curMonth이면 추가 한 달 건너뜀
+    if (윤달 === curMonth) { offset += sizes[mi]; mi++; }
+    curMonth++;
+  }
+  offset += lunarDay - 1;
+  const result = new Date(base.getTime() + offset * 86400000);
+  return result;
+}
+
+// 음력 생일의 올해 양력 날짜 계산
+function lunarBirthToSolarThisYear(lunarDateStr) {
+  // lunarDateStr: "YYYY-MM-DD" (입력 시 음력 날짜)
+  const [y, m, d] = lunarDateStr.split('-').map(Number);
+  const thisYear = new Date().getFullYear();
+  // 올해 음력으로 변환 시도
+  let solar = lunarToSolar(thisYear, m, d);
+  if (!solar) return null;
+  // 이미 지났으면 내년으로
+  const today = new Date(); today.setHours(0,0,0,0);
+  if (solar < today) {
+    solar = lunarToSolar(thisYear + 1, m, d) || solar;
+  }
+  return solar;
+}
+
+function formatDate(d) {
+  const pad = n => n.toString().padStart(2,'0');
+  return `${d.getFullYear()}-${pad(d.getMonth()+1)}-${pad(d.getDate())}`;
+}
+
+// ── 최신 메모 기준 경과일 계산 ──
+function daysSinceLatestMemo(c) {
+  if (!c.memo || !c.memo.length) {
+    // 메모 없으면 lastCall 사용
+    return c.lastCall;
+  }
+  // createdAt: "YYYY-MM-DD HH:MM" 형식
+  const latest = c.memo.reduce((a, b) => a.createdAt > b.createdAt ? a : b);
+  const [datePart, timePart] = latest.createdAt.split(' ');
+  const d = new Date(datePart + 'T' + (timePart || '00:00'));
+  const today = new Date(); today.setHours(0,0,0,0);
+  d.setHours(0,0,0,0);
+  return Math.max(0, Math.round((today - d) / 86400000));
+}
+
+// ── 유틸 ──
+function getDayLabel(d) {
+  if (d === 0) return "오늘";
+  if (d === 1) return "어제";
+  if (d <= 6)  return d + "일 전";
+  if (d <= 13) return "1주일 전";
+  return Math.floor(d/7) + "주 전";
+}
+
+function dotColor(d) {
+  if (d === 0)  return "#22c55e";
+  if (d <= 3)   return "#84cc16";
+  if (d <= 7)   return "#eab308";
+  if (d <= 14)  return "#f97316";
+  return "#ef4444";
+}
+
+function nearestAnn(c) {
+  if (!c.anniversaries || !c.anniversaries.length) return null;
+  return c.anniversaries.reduce((a,b) => {
+    const da = calcDday(a.date, a.calType);
+    const db = calcDday(b.date, b.calType);
+    return da <= db ? a : b;
+  });
+}
+
+function showToast(msg) {
+  const t = document.getElementById('toast');
+  t.textContent = msg;
+  t.classList.add('show');
+  setTimeout(() => t.classList.remove('show'), 2200);
+}
+
+// ── 시계 ──
+function updateClock() {
+  const now = new Date();
+  document.getElementById('clock').textContent =
+    now.getHours().toString().padStart(2,'0') + ':' +
+    now.getMinutes().toString().padStart(2,'0');
+}
+updateClock();
+setInterval(updateClock, 10000);
+
+// ── 그리드 ──
+function renderGrid() {
+  const grid = document.getElementById('grid');
+  grid.innerHTML = '';
+  contacts.forEach(c => {
+    const nearest = nearestAnn(c);
+    const ndday   = nearest ? calcDday(nearest.date, nearest.calType) : 999;
+    const soon    = nearest && ndday <= 7;
+    const days    = daysSinceLatestMemo(c);
+    const warnClass = days >= 14 ? ' warn14'
+                    : days >= 10 ? ' warn10'
+                    : days >= 7  ? ' warn7'
+                    : '';
+    const div = document.createElement('div');
+    div.className = 'card' + warnClass + (soon ? ' soon' : '');
+    div.innerHTML = `
+      <div class="card-accent" style="background:${c.color}"></div>
+      <div class="card-top">
+        <div class="dot" style="background:${dotColor(days)}"></div>
+        ${soon ? `<span class="ann-badge">🎂 D-${ndday}</span>` : ''}
+      </div>
+      <div class="card-name">${c.name}</div>
+      <div class="card-last">${getDayLabel(days)}</div>
+      <button class="call-btn" data-id="${c.id}">☎</button>
+    `;
+    div.addEventListener('click', e => {
+      if (e.target.classList.contains('call-btn')) {
+        openCallModal(c.id);
+      } else {
+        openDetail(c.id);
+      }
+    });
+    grid.appendChild(div);
+  });
+}
+
+// ── 상세 화면 ──
+function openDetail(id) {
+  currentId = id;
+  const c = contacts.find(x => x.id === id);
+
+  document.getElementById('main-view').style.display = 'none';
+  document.getElementById('detail-view').classList.add('active');
+
+  const av = document.getElementById('d-avatar');
+  av.textContent    = c.name[0];
+  av.style.background  = c.color;
+  av.style.color       = '#fff';
+  av.style.textShadow  = '0 1px 3px rgba(0,0,0,0.2)';
+
+  document.getElementById('d-name').textContent = c.name;
+  const nearest = nearestAnn(c);
+  const days = daysSinceLatestMemo(c);
+  document.getElementById('d-sub').textContent =
+    `마지막 통화 ${getDayLabel(days)}` +
+    (nearest ? ` · ${nearest.label} D-${calcDday(nearest.date, nearest.calType)}` : '');
+  document.getElementById('d-call-btn').onclick = () => openCallModal(id);
+  document.getElementById('d-phone').textContent = c.phone;
+
+  // 대화 주제
+  const topics = [];
+  if (c.memo.length > 0)
+    topics.push(`지난번에 "${c.memo[0].text}"라고 했는데, 그 이후 어떻게 됐는지 여쭤보는 건 어떨까요?`);
+  if (nearest && nearest.dday <= 7)
+    topics.push(`${nearest.dday === 0 ? '오늘이' : nearest.dday + '일 후가'} ${c.name}의 ${nearest.label}입니다. 먼저 연락드려보세요!`);
+  else
+    topics.push("요즘 날씨가 많이 더워졌는데, 건강은 어떠신지 안부 인사 나눠보세요.");
+
+  document.getElementById('d-topics').innerHTML =
+    topics.map(t => `<div class="topic-card">${t}</div>`).join('');
+
+  renderMemos(c);
+  renderAnniversaries(c);
+  document.getElementById('memo-input').value = '';
+}
+
+function renderMemos(c) {
+  document.getElementById('d-memos').innerHTML = c.memo.length
+    ? c.memo.map((m,i) => `
+        <div class="memo-item">
+          <div class="memo-item-top">
+            <span class="memo-ts">📞 ${m.createdAt}</span>
+            <div class="memo-item-actions">
+              <button class="memo-edit-btn" onclick="openMemoEdit(${i})">수정</button>
+              <button class="memo-del-btn"  onclick="deleteMemo(${i})">×</button>
+            </div>
+          </div>
+          <div class="memo-text">${m.text}</div>
+        </div>`).join('')
+    : '<div style="padding:10px 2px;font-size:13px;color:#b8bfcc;">아직 메모가 없습니다.</div>';
+}
+
+function calcAge(dateStr) {
+  const [y] = dateStr.split('-').map(Number);
+  return new Date().getFullYear() - y;
+}
+
+function isBirthLabel(label) {
+  return /생일|생신|birthday/i.test(label);
+}
+
+function renderAnniversaries(c) {
+  const el = document.getElementById('d-ann-list');
+  if (!c.anniversaries || !c.anniversaries.length) {
+    el.innerHTML = '<div style="padding:14px;font-size:13px;color:#b8bfcc;text-align:center;">등록된 기념일이 없습니다.</div>';
+    return;
+  }
+  el.innerHTML = c.anniversaries.map((a,i) => {
+    const dday = calcDday(a.date, a.calType);
+    const agePart = isBirthLabel(a.label)
+      ? ` &nbsp;·&nbsp; <span style="color:#e05d8a;font-weight:700;">만 ${calcAge(a.date)}세</span>` : '';
+    // 음력이면 올해 양력 환산 날짜도 표시
+    let lunarSolarPart = '';
+    if (a.calType === '음력') {
+      const solar = lunarBirthToSolarThisYear(a.date);
+      if (solar) lunarSolarPart = ` &nbsp;·&nbsp; <span style="color:#9096a8;">양력 ${formatDate(solar)}</span>`;
+    }
+    return `
+      <div class="ann-card-row">
+        <div style="flex:1;min-width:0;">
+          <div class="ann-label-text">${a.label}</div>
+          <div class="ann-meta" style="flex-wrap:wrap;">
+            ${a.date} &nbsp;·&nbsp; <span style="color:#5b4fe8;font-weight:700;">${a.calType}</span>${lunarSolarPart}${agePart}
+          </div>
+        </div>
+        <div style="display:flex;align-items:center;gap:8px;flex-shrink:0;margin-left:8px;">
+          <div class="ann-dday-badge ${dday <= 7 ? 'near':'far'}">D-${dday}</div>
+          <button onclick="deleteAnn(${i})"
+            style="border:none;background:none;color:#c4c9d6;font-size:18px;cursor:pointer;line-height:1;">×</button>
+        </div>
+      </div>`;
+  }).join('');
+}
+
+function nowStr() {
+  const d = new Date();
+  const pad = n => n.toString().padStart(2,'0');
+  return `${d.getFullYear()}-${pad(d.getMonth()+1)}-${pad(d.getDate())} ${pad(d.getHours())}:${pad(d.getMinutes())}`;
+}
+
+function saveMemo() {
+  const input = document.getElementById('memo-input');
+  const val = input.value.trim();
+  if (!val) return;
+  const c = contacts.find(x => x.id === currentId);
+  c.memo.unshift({ text: val, createdAt: nowStr() });
+  if (c.memo.length > 5) c.memo.pop();
+  c.lastCall = 0;  // 메모 저장 = 방금 통화한 것으로 기록
+  input.value = '';
+  renderMemos(c);
+  // 헤더 서브텍스트 갱신
+  const nearest2 = nearestAnn(c);
+  document.getElementById('d-sub').textContent =
+    `마지막 통화 오늘` + (nearest2 ? ` · ${nearest2.label} D-${calcDday(nearest2.date, nearest2.calType)}` : '');
+  persist();
+  showToast("메모가 저장되었습니다.");
+}
+
+document.getElementById('memo-input').addEventListener('keydown', e => {
+  if (e.key === 'Enter') saveMemo();
+});
+
+function openMemoEdit(idx) {
+  memoEditIdx = idx;
+  const c = contacts.find(x => x.id === currentId);
+  const m = c.memo[idx];
+  document.getElementById('memo-edit-input').value = m.text;
+  // "YYYY-MM-DD HH:MM" → datetime-local 형식 "YYYY-MM-DDTHH:MM"
+  document.getElementById('memo-edit-date').value = m.createdAt.replace(' ', 'T');
+  document.getElementById('memo-edit-modal').classList.add('active');
+  setTimeout(() => document.getElementById('memo-edit-input').focus(), 120);
+}
+
+function saveMemoEdit() {
+  const val  = document.getElementById('memo-edit-input').value.trim();
+  const dtRaw = document.getElementById('memo-edit-date').value; // "YYYY-MM-DDTHH:MM"
+  if (!val) return;
+  const c = contacts.find(x => x.id === currentId);
+  c.memo[memoEditIdx].text = val;
+  if (dtRaw) {
+    // datetime-local → "YYYY-MM-DD HH:MM"
+    c.memo[memoEditIdx].createdAt = dtRaw.replace('T', ' ');
+  }
+  renderMemos(c);
+  // 서브텍스트 갱신 (날짜 바뀌었을 수 있으므로)
+  const nearest = nearestAnn(c);
+  const days = daysSinceLatestMemo(c);
+  document.getElementById('d-sub').textContent =
+    `마지막 통화 ${getDayLabel(days)}` +
+    (nearest ? ` · ${nearest.label} D-${calcDday(nearest.date, nearest.calType)}` : '');
+  closeAllModals();
+  persist();
+  showToast("메모가 수정되었습니다.");
+}
+
+function deleteMemo(idx) {
+  const c = contacts.find(x => x.id === currentId);
+  c.memo.splice(idx, 1);
+  renderMemos(c);
+  persist();
+  showToast("메모가 삭제되었습니다.");
+}
+
+function goBack() {
+  document.getElementById('main-view').style.display = 'block';
+  document.getElementById('detail-view').classList.remove('active');
+  renderGrid();
+}
+
+// ── 이름 수정 ──
+function openNameModal() {
+  const c = contacts.find(x => x.id === currentId);
+  document.getElementById('name-input').value = c.name;
+  document.getElementById('name-modal').classList.add('active');
+  setTimeout(() => document.getElementById('name-input').focus(), 120);
+}
+
+function saveName() {
+  const val = document.getElementById('name-input').value.trim();
+  if (!val) return;
+  const c = contacts.find(x => x.id === currentId);
+  c.name = val;
+  // 화면 즉시 반영
+  document.getElementById('d-avatar').textContent = val[0];
+  document.getElementById('d-name').textContent   = val;
+  closeAllModals();
+  persist();
+  showToast("이름이 수정되었습니다.");
+}
+
+// ── 전화번호 포맷 (숫자만 추출 후 010-XXXX-XXXX 형식으로) ──
+function formatPhone(raw) {
+  const digits = raw.replace(/\D/g,'');
+  if (digits.length === 11) return digits.replace(/(\d{3})(\d{4})(\d{4})/, '$1-$2-$3');
+  if (digits.length === 10) return digits.replace(/(\d{3})(\d{3})(\d{4})/, '$1-$2-$3');
+  if (digits.length === 9)  return digits.replace(/(\d{2})(\d{3})(\d{4})/, '$1-$2-$3');
+  return raw; // 포맷 불가 시 원본 유지
+}
+
+// ── 전화번호 수정 ──
+function openPhoneModal() {
+  const c = contacts.find(x => x.id === currentId);
+  document.getElementById('phone-input').value = c.phone;
+  document.getElementById('phone-modal').classList.add('active');
+  setTimeout(() => document.getElementById('phone-input').focus(), 120);
+}
+
+function savePhone() {
+  const raw = document.getElementById('phone-input').value.trim();
+  if (!raw) return;
+  const c = contacts.find(x => x.id === currentId);
+  c.phone = formatPhone(raw);
+  document.getElementById('d-phone').textContent = c.phone;
+  closeAllModals();
+  persist();
+  showToast("전화번호가 수정되었습니다.");
+}
+
+// ── 기념일 추가 ──
+let annLabelType = '생일';
+
+function openAnnModal() {
+  setLabelType('생일');
+  document.getElementById('ann-label-custom').value = '';
+  document.getElementById('ann-date-input').value   = '';
+  setCalType('양력');
+  document.getElementById('ann-modal').classList.add('active');
+}
+
+function setLabelType(type) {
+  annLabelType = type;
+  document.getElementById('btn-label-birth').classList.toggle('active', type === '생일');
+  document.getElementById('btn-label-etc').classList.toggle('active',   type === '기타');
+  document.getElementById('ann-label-custom').style.display = type === '기타' ? 'block' : 'none';
+  if (type === '기타') setTimeout(() => document.getElementById('ann-label-custom').focus(), 80);
+}
+
+function setCalType(type) {
+  newCalType = type;
+  document.getElementById('btn-solar').classList.toggle('active', type === '양력');
+  document.getElementById('btn-lunar').classList.toggle('active', type === '음력');
+}
+
+function calcDday(dateStr, calType) {
+  const today = new Date(); today.setHours(0,0,0,0);
+  if (calType === '음력') {
+    const solar = lunarBirthToSolarThisYear(dateStr);
+    if (solar) return Math.round((solar - today) / 86400000);
+  }
+  const [y,m,d] = dateStr.split('-').map(Number);
+  const next = new Date(today.getFullYear(), m-1, d);
+  if (next < today) next.setFullYear(today.getFullYear()+1);
+  return Math.round((next - today) / 86400000);
+}
+
+function saveAnn() {
+  const label = annLabelType === '생일'
+    ? '생일'
+    : document.getElementById('ann-label-custom').value.trim();
+  const date = document.getElementById('ann-date-input').value;
+  if (!label) { showToast("기타 이름을 입력해주세요."); return; }
+  if (!date)  { showToast("날짜를 선택해주세요."); return; }
+  const c = contacts.find(x => x.id === currentId);
+  c.anniversaries.push({ label, date, calType: newCalType });
+  renderAnniversaries(c);
+  const nearest = nearestAnn(c);
+  document.getElementById('d-sub').textContent =
+    `마지막 통화 ${getDayLabel(c.lastCall)}` +
+    (nearest ? ` · ${nearest.label} D-${calcDday(nearest.date, nearest.calType)}` : '');
+  closeAllModals();
+  persist();
+  showToast("기념일이 추가되었습니다.");
+}
+
+function deleteAnn(idx) {
+  const c = contacts.find(x => x.id === currentId);
+  c.anniversaries.splice(idx, 1);
+  renderAnniversaries(c);
+  persist();
+  showToast("기념일이 삭제되었습니다.");
+}
+
+// ── 통화 모달 (실제 전화 연결) ──
+function openCallModal(id) {
+  callTargetId = id;
+  const c = contacts.find(x => x.id === id);
+  document.getElementById('modal-call-name').textContent  = c.name + '에게 전화';
+  document.getElementById('modal-call-phone').textContent = c.phone;
+  document.getElementById('call-modal').classList.add('active');
+}
+
+function confirmCall() {
+  const c = contacts.find(x => x.id === callTargetId);
+  window.location.href = 'tel:' + c.phone.replace(/-/g,'');
+  c.lastCall = 0;
+  closeAllModals();
+  persist();
+  showToast(c.name + '에게 전화를 걸었습니다.');
+  if (currentId === callTargetId) openDetail(callTargetId);
+  else renderGrid();
+}
+
+function closeAllModals() {
+  document.querySelectorAll('.modal-overlay').forEach(m => m.classList.remove('active'));
+}
+
+// 오버레이 바깥 탭 시 닫기
+document.querySelectorAll('.modal-overlay').forEach(ov => {
+  ov.addEventListener('click', e => { if (e.target === ov) closeAllModals(); });
+});
+
+// ── 초기 렌더 ──
+renderGrid();
+</script>
+</body>
+</html>
